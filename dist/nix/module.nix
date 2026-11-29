@@ -100,7 +100,13 @@ in
   config = lib.mkIf cfg.enable {
     assertions = [
       {
-        assertion = config.boot.initrd.systemd.enable;
+        # NixOS 26.11 removed the scripted stage 1 and with it the
+        # boot.initrd.systemd.enable option: reading it throws, and
+        # systemd stage 1 is the only one left. `||` short-circuits, so
+        # the option is only read on releases that still have it.
+        assertion =
+          lib.versionAtLeast lib.trivial.release "26.11"
+          || config.boot.initrd.systemd.enable;
         message = ''
           boot.initrd.luks-controller-unlock.enable requires
           boot.initrd.systemd.enable = true. The scripted (non-systemd)
